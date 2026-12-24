@@ -60,6 +60,9 @@ def read_wav_as_pcm(path: str, target_sample_rate: int = 16000) -> bytes:
                 data_bytes = f.read(chunk_size)
             else:
                 f.read(chunk_size)
+            # RIFF pads odd-sized chunks to a word boundary outside chunk_size.
+            if chunk_size % 2:
+                f.read(1)
 
         if not fmt_found:
             raise ValueError(f"No fmt chunk found in: {path}")
