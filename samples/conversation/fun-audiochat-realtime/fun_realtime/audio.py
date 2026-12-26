@@ -20,7 +20,11 @@ def pcm_chunks(
     chunk_duration_s: float = 0.1,
     sample_rate: int = 16000,
 ) -> Iterator[bytes]:
-    chunk_bytes = int(chunk_duration_s * sample_rate * BYTES_PER_SAMPLE)
+    # Truncating a fractional sample after converting to bytes can split PCM16 values.
+    chunk_samples = int(chunk_duration_s * sample_rate)
+    if chunk_samples < 1:
+        raise ValueError("Chunk duration must span at least one sample")
+    chunk_bytes = chunk_samples * BYTES_PER_SAMPLE
     for i in range(0, len(pcm_bytes), chunk_bytes):
         yield pcm_bytes[i : i + chunk_bytes]
 

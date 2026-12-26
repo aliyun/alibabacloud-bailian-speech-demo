@@ -24,3 +24,26 @@ def test_read_wav_skips_metadata_padding(tmp_path, monkeypatch, payload):
     with wave.open(str(path)) as reader:
         assert reader.readframes(reader.getnframes()) == pcm
     assert read_wav_as_pcm(str(path)) == pcm
+
+
+@pytest.mark.parametrize("rate, duration", [(22050, 0.01), (44100, 0.015), (16000, 0.1)])
+def test_pcm_chunks_keep_samples_intact(monkeypatch, rate, duration):
+    samples = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(samples / "conversation/fun-audiochat-realtime"))
+    from fun_realtime import pcm_chunks
+
+    frames = int(rate * duration)
+    pcm = struct.pack(f"<{2 * frames + 1}h", *range(2 * frames + 1))
+    chunks = list(pcm_chunks(pcm, duration, rate))
+
+    assert [len(chunk) for chunk in chunks] == [2 * frames, 2 * frames, 2]
+    assert b"".join(chunks) == pcm
+
+
+def test_pcm_chunks_reject_subsample_duration(monkeypatch):
+    samples = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(samples / "conversation/fun-audiochat-realtime"))
+    from fun_realtime import pcm_chunks
+
+    with pytest.raises(ValueError, match="at least one sample"):
+        list(pcm_chunks(b"\x00\x00", 0.5 / 16000))
