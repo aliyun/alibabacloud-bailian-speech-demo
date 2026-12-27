@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-import time
 from typing import AsyncIterator, Optional
+from uuid import uuid4
 
 import websockets
 
@@ -72,7 +72,7 @@ class RealtimeClient:
     async def send_event(self, event: dict) -> None:
         ws = self._ensure_connected()
         if "event_id" not in event:
-            event["event_id"] = f"evt_{int(time.time() * 1000)}"
+            event = {**event, "event_id": f"evt_{uuid4().hex}"}
         await ws.send(json.dumps(event))
 
     # ---- Send: session ----
