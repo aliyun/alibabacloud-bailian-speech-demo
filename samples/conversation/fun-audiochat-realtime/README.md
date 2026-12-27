@@ -137,7 +137,7 @@ asyncio.run(main())
 | `client.cancel_response()` | 取消当前回复 |
 | `client.send_function_output(call_id, output)` | 返回函数调用结果 |
 | `client.send_event(dict)` | 发送任意事件（逃生通道） |
-| `async for event in client` | 迭代服务器事件 |
+| `async for event in client` | 迭代服务器事件。正常关闭时结束迭代，异常断开时抛出 `websockets.exceptions.ConnectionClosedError` |
 | `client.recv()` | 接收单个事件 |
 
 ### 音频工具
