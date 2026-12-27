@@ -67,19 +67,22 @@ def read_wav_as_pcm(path: str, target_sample_rate: int = 16000) -> bytes:
         if not fmt_found:
             raise ValueError(f"No fmt chunk found in: {path}")
 
+        if bits_per_sample not in (8, 16):
+            raise ValueError(f"Unsupported bits_per_sample: {bits_per_sample}")
+        if channels < 1:
+            raise ValueError(f"Invalid channel count: {channels}")
+
+        # Mix each interleaved frame to mono before resampling. Accumulate
+        # in Python integers so full-scale channels cannot overflow int16.
+        frame = struct.Struct(f"<{channels}{'h' if bits_per_sample == 16 else 'B'}")
+        if len(data_bytes) % frame.size:
+            raise ValueError(f"Incomplete PCM frame in: {path}")
         samples = []
-        step = bits_per_sample // 8 * channels
-        for i in range(0, len(data_bytes), step):
-            sample_bytes = data_bytes[i : i + bits_per_sample // 8]
-            if len(sample_bytes) < bits_per_sample // 8:
-                break
-            if bits_per_sample == 16:
-                sample = struct.unpack("<h", sample_bytes)[0]
-            elif bits_per_sample == 8:
-                sample = (sample_bytes[0] - 128) * 256
-            else:
-                raise ValueError(f"Unsupported bits_per_sample: {bits_per_sample}")
-            samples.append(sample)
+        for values in frame.iter_unpack(data_bytes):
+            total = sum(values)
+            if bits_per_sample == 8:
+                total = (total - 128 * channels) * 256
+            samples.append(int(total / channels))
 
         if sample_rate != target_sample_rate:
             ratio = target_sample_rate / sample_rate

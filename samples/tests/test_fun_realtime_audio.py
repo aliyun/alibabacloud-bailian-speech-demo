@@ -5,6 +5,43 @@ from pathlib import Path
 import pytest
 
 
+@pytest.mark.parametrize(
+    "width, samples, expected",
+    [
+        (2, struct.pack("<6h", 0, 2400, -1000, 1000, -32768, -32768), (1200, 0, -32768)),
+        (1, bytes([128, 130, 126, 130, 0, 0]), (256, 0, -32768)),
+    ],
+)
+def test_read_wav_combines_channels_before_resampling(tmp_path, monkeypatch, width, samples, expected):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "conversation/fun-audiochat-realtime"))
+    from fun_realtime import read_wav_as_pcm
+
+    path = tmp_path / "stereo.wav"
+    with wave.open(str(path), "wb") as writer:
+        writer.setnchannels(2)
+        writer.setsampwidth(width)
+        writer.setframerate(16000)
+        writer.writeframes(samples)
+
+    assert read_wav_as_pcm(str(path)) == struct.pack("<3h", *expected)
+    assert read_wav_as_pcm(str(path), target_sample_rate=8000) == struct.pack("<h", expected[0])
+
+
+def test_read_wav_rejects_incomplete_stereo_frame(tmp_path, monkeypatch):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "conversation/fun-audiochat-realtime"))
+    from fun_realtime import read_wav_as_pcm
+
+    path = tmp_path / "partial.wav"
+    with wave.open(str(path), "wb") as writer:
+        writer.setparams((2, 2, 16000, 0, "NONE", ""))
+        writer.writeframes(struct.pack("<3h", 100, 200, 300))
+
+    with pytest.raises(ValueError, match="Incomplete PCM frame"):
+        read_wav_as_pcm(str(path))
+
+
 @pytest.mark.parametrize("payload", [b"abc", b"abcd"])
 def test_read_wav_skips_metadata_padding(tmp_path, monkeypatch, payload):
     samples = Path(__file__).resolve().parents[1]
