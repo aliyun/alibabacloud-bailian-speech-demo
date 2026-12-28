@@ -137,7 +137,7 @@ asyncio.run(main())
 | `client.cancel_response()` | Cancel current response |
 | `client.send_function_output(call_id, output)` | Return function call result |
 | `client.send_event(dict)` | Send arbitrary event (escape hatch) |
-| `async for event in client` | Iterate over server events |
+| `async for event in client` | Iterate over server events. A clean close ends iteration. An abnormal disconnect raises `websockets.exceptions.ConnectionClosedError`. |
 | `client.recv()` | Receive single event |
 
 ### Audio Utilities

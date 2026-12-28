@@ -141,5 +141,5 @@ class RealtimeClient:
             async for raw_msg in ws:
                 data = json.loads(raw_msg)
                 yield ServerEvent.from_dict(data)
-        except websockets.exceptions.ConnectionClosed:
+        except websockets.exceptions.ConnectionClosedOK:
             return
