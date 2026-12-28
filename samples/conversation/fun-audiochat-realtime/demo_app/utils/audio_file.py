@@ -4,6 +4,7 @@ import asyncio
 from typing import AsyncIterator
 
 from fun_realtime import read_wav_as_pcm, pcm_chunks
+from fun_realtime.audio import BYTES_PER_SAMPLE
 
 
 class AudioFileStream:
@@ -30,4 +31,5 @@ class AudioFileStream:
     async def __aiter__(self) -> AsyncIterator[bytes]:
         for chunk in pcm_chunks(self._pcm, self._chunk_duration, self._sample_rate):
             yield chunk
-            await asyncio.sleep(self._chunk_duration)
+            # The last chunk may contain less than a full interval of mono PCM.
+            await asyncio.sleep(len(chunk) / (self._sample_rate * BYTES_PER_SAMPLE))
