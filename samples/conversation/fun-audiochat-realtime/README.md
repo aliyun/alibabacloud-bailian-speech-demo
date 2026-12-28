@@ -145,7 +145,8 @@ asyncio.run(main())
 ```python
 from fun_realtime import pcm_to_base64, base64_to_pcm, read_wav_as_pcm, write_pcm_as_wav, pcm_chunks
 
-# 读取 WAV 文件为 PCM（自动重采样到 16kHz）
+# 仅支持单声道 PCM WAV，多声道文件请先转为单声道。
+# 推荐使用 16 kHz、16 位单声道 WAV，其他采样率会自动重采样到 16 kHz。
 pcm = read_wav_as_pcm("input.wav", target_sample_rate=16000)
 
 # 切分为小块以实时发送
