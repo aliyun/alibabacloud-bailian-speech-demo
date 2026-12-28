@@ -40,7 +40,6 @@ def read_wav_as_pcm(path: str, target_sample_rate: int = 16000) -> bytes:
             raise ValueError(f"Not a WAV file: {path}")
 
         fmt_found = False
-        channels = 1
         sample_rate = target_sample_rate
         bits_per_sample = 16
         data_bytes = b""
@@ -57,6 +56,8 @@ def read_wav_as_pcm(path: str, target_sample_rate: int = 16000) -> bytes:
                 if audio_format != 1:
                     raise ValueError(f"Unsupported audio format: {audio_format} (only PCM supported)")
                 channels = struct.unpack("<H", fmt_data[2:4])[0]
+                if channels != 1:
+                    raise ValueError(f"Expected a mono WAV file, got {channels} channels")
                 sample_rate = struct.unpack("<I", fmt_data[4:8])[0]
                 bits_per_sample = struct.unpack("<H", fmt_data[14:16])[0]
                 fmt_found = True
@@ -72,7 +73,7 @@ def read_wav_as_pcm(path: str, target_sample_rate: int = 16000) -> bytes:
             raise ValueError(f"No fmt chunk found in: {path}")
 
         samples = []
-        step = bits_per_sample // 8 * channels
+        step = bits_per_sample // 8
         for i in range(0, len(data_bytes), step):
             sample_bytes = data_bytes[i : i + bits_per_sample // 8]
             if len(sample_bytes) < bits_per_sample // 8:

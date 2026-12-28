@@ -40,6 +40,25 @@ def test_pcm_chunks_keep_samples_intact(monkeypatch, rate, duration):
     assert b"".join(chunks) == pcm
 
 
+@pytest.mark.parametrize("channels", [1, 2, 6])
+def test_read_wav_requires_mono(tmp_path, monkeypatch, channels):
+    samples = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(samples / "conversation/fun-audiochat-realtime"))
+    from fun_realtime import read_wav_as_pcm
+
+    path = tmp_path / "input.wav"
+    pcm = struct.pack("<hhh", -1000, 0, 1000) * channels
+    with wave.open(str(path), "wb") as writer:
+        writer.setparams((channels, 2, 16000, 0, "NONE", "not compressed"))
+        writer.writeframes(pcm)
+
+    if channels == 1:
+        assert read_wav_as_pcm(str(path)) == pcm
+    else:
+        with pytest.raises(ValueError, match="mono"):
+            read_wav_as_pcm(str(path))
+
+
 def test_pcm_chunks_reject_subsample_duration(monkeypatch):
     samples = Path(__file__).resolve().parents[1]
     monkeypatch.syspath_prepend(str(samples / "conversation/fun-audiochat-realtime"))
