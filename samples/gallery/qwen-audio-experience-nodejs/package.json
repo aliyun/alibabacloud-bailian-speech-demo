@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "dashscope-sdk-nodejs": "file:./sdk/dashscope-sdk-nodejs-0.1.0.tgz",
-    "ws": "8.22.0",
+    "ws": "8.23.4",
     "dotenv": "16.6.1"
   }
 }
