@@ -28,7 +28,21 @@ python3 run_asyn_query.py
 python3 run_syn_waiting.py
 ```
 
-During execution, the example will perform speech recognition on a local WAV audio file through a synchronous interface and print results to the console. The complete recognition results will be saved in the `result.json` file in JSON format. The full results include timestamp information at both sentence-level and character-level.
+Both scripts print the transcript and download a JSON result for each file.
+The first result is saved as `0_transcription_result.json` in the current directory.
+
+### Export SRT subtitles
+
+Run this command in the same directory to turn sentence start and end times
+into UTF-8 subtitles. The converter works offline with the Python standard library.
+
+```sh
+python3 export_srt.py 0_transcription_result.json subtitles.srt
+```
+
+For multiple channels, pass a `channel_id` from the result, for example
+`--channel 0`. The script skips blank sentences, keeps text on separate lines
+and numbers cues in order. Choose a new output name if the file already exists.
 
 [comment]: # (technical support of the sample)
 ### :point_right: Technical Support
