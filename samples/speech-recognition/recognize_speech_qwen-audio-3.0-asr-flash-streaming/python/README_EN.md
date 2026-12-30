@@ -1,5 +1,5 @@
 [comment]: # (title and brief introduction of the sample)
-## Speech Recognition of a Local Single File
+## Stream a local WAV file to Qwen Audio ASR
 
 English | [简体中文](./README.md)
 
@@ -24,9 +24,10 @@ English | [简体中文](./README.md)
 
 3. #### Install Python Dependencies
 
-    The Alibaba Cloud Bailian SDK requires Python 3.8 or higher. You can install the dependencies for this example using the following command:
+    Use Python 3.9 or later and DashScope 2.0.1 or later. Run the following commands from this directory with the same interpreter you use for the sample.
     ```commandline
-    pip3 install -r requirements.txt
+    python3 -m pip install -r requirements.txt
+    python3 -c "from dashscope import Client"
     ```
 
 [comment]: # (how to run the sample and expected results)
@@ -38,7 +39,7 @@ python3 run.py
 
 ```
 
-During execution, the example will perform speech recognition on a local WAV audio file through a synchronous interface and print results to the console. The complete recognition results will be saved in the `result.json` file in JSON format. The full results include timestamp information at both sentence-level and character-level.
+The sample streams the local WAV file in chunks. The console shows partial and final recognition text, followed by the request ID and first packet delay. The script writes no result file.
 
 > **Advanced capabilities** have been split into dedicated examples:
 > - [Conversation Context](../../recognize_speech_qwen-audio-3.0-asr-flash-streaming-with-context)

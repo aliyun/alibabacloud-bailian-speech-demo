@@ -24,9 +24,10 @@ English | [简体中文](./README.md)
 
 1. #### Install Python dependencies
 
-    The Model Studio SDK requires Python 3.8 or later. Install the dependencies of this example with:
+    Use Python 3.9 or later and DashScope 2.0.1 or later. Run the following commands from this directory with the same interpreter you use for the sample.
     ```commandline
-    pip3 install -r requirements.txt
+    python3 -m pip install -r requirements.txt
+    python3 -c "from dashscope import Client"
     ```
 
 [comment]: # (how to run the sample and expected results)
@@ -37,17 +38,16 @@ Run this example with:
 python3 run.py
 ```
 
-The example walks through the whole vocabulary lifecycle: **create → query status → recognize by id → delete**.
+[run.py](./run.py) creates a temporary list with `client.audio.vocabularies.create`. When the response includes a status, it checks readiness before starting recognition. The recognition session uses the returned ID as follows.
 
 ```python
-service = VocabularyService()
-vocabulary_id = service.create_vocabulary(
-    prefix='demo', target_model=MODEL, vocabulary=my_vocabulary)
-
-# only the id is passed at recognition time, no need to resend the whole list
-recognition.call(file=audio_path, phrase_id=vocabulary_id)
-
-service.delete_vocabulary(vocabulary_id)   # always delete to free the quota
+recognition = client.audio.asr.recognize(
+    model=MODEL,
+    format='wav',
+    sample_rate=16000,
+    vocabulary_id=vocabulary_id,
+)
+recognition.start()
 ```
 
 You can edit `my_vocabulary` in `run.py` to test your own hotwords. `weight` accepts **[1, 5]** (4 recommended) **or 50**:
@@ -56,7 +56,7 @@ You can edit `my_vocabulary` in `run.py` to test your own hotwords. `weight` acc
 
 See the "Format and Weight" section of [the example overview](../README_EN.md) for the full weight table and hotword text limits.
 
-> :warning: The vocabulary quota is limited. The example uses `try / finally` so the list is deleted even on failure; if you adapt the code, make sure the deletion path is never skipped.
+> :warning: The sample closes the recognition session and requests deletion of the temporary list in `finally`. If you adapt it to reuse an existing vocabulary, keep that list out of the cleanup path.
 
 [comment]: # (technical support of the sample)
 ### :point_right: Technical Support

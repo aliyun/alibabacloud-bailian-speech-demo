@@ -24,9 +24,10 @@
 
 1. #### 安装Python依赖
 
-    阿里云百炼SDK运行环境需要Python 3.8及以上版本。您可以使用以下命令来安装本示例的依赖：
+    使用 Python 3.9 及以上版本和 DashScope 2.0.1 及以上版本。在本目录中，用运行示例的同一个 Python 解释器安装并检查依赖。
     ```commandline
-    pip3 install -r requirements.txt
+    python3 -m pip install -r requirements.txt
+    python3 -c "from dashscope import Client"
     ```
 
 [comment]: # (how to run the sample and expected results)
@@ -37,17 +38,16 @@
 python3 run.py
 ```
 
-示例会完整走一遍热词表的生命周期：**创建词表 → 查询状态 → 用 ID 识别 → 删除词表**。
+[run.py](./run.py) 通过 `client.audio.vocabularies.create` 创建临时词表。如果返回了状态，程序会先检查词表是否就绪，再把词表 ID 传给识别会话。
 
 ```python
-service = VocabularyService()
-vocabulary_id = service.create_vocabulary(
-    prefix='demo', target_model=MODEL, vocabulary=my_vocabulary)
-
-# 识别时只传 ID，不必重复传输整个词表
-recognition.call(file=audio_path, phrase_id=vocabulary_id)
-
-service.delete_vocabulary(vocabulary_id)   # 务必删除，避免占用配额
+recognition = client.audio.asr.recognize(
+    model=MODEL,
+    format='wav',
+    sample_rate=16000,
+    vocabulary_id=vocabulary_id,
+)
+recognition.start()
 ```
 
 您可以修改 `run.py` 中的 `my_vocabulary` 来测试自己的热词。`weight` 取值 **[1, 5]**（推荐 4）**或 50**：
@@ -56,7 +56,7 @@ service.delete_vocabulary(vocabulary_id)   # 务必删除，避免占用配额
 
 权重对照表与热词文本规范参见[本示例说明的“词表格式与权重”章节](../README.md)。
 
-> :warning: 词表配额有限。示例已用 `try / finally` 保证异常时也会删除词表；若您改写代码，请同样确保删除逻辑不被跳过。
+> :warning: 示例在 `finally` 中关闭识别会话，并请求删除本次创建的临时词表。如果改为复用已有词表，请勿把它放入临时词表的清理逻辑。
 
 [comment]: # (technical support of the sample)
 ### :point_right: 技术支持

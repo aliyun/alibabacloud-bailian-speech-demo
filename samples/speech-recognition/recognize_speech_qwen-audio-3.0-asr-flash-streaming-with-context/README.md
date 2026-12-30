@@ -31,7 +31,7 @@
 
 | 语言 | 参数名 | 传入位置 | SDK 版本要求 |
 | --- | --- | --- | --- |
-| Python | `raw_input` | `recognition.start()` 或 `recognition.call()` | **>= 1.25.23** |
+| Python | `context` | `recognition.start()` → `recognition.update_context(context)` | **>= 2.0.1** |
 | Java | `input` | `RecognitionParam.builder().input(...)` | **>= 2.22.23** |
 
 ### :point_right: 两种典型用法
@@ -76,7 +76,7 @@ context = {'context': [
 | --- | --- | --- | --- |
 | **qwen-audio-3.1-asr-flash-streaming** | 实时 (Real-time) | WebSocket | 支持对话上下文、热词、多语种/方言、**无时长限制** |
 
-🔗 **API 文档**：[实时语音识别 Python SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-python-sdk) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
+🔗 **API 文档**：[实时语音识别 Python SDK](https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-python) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
 
 ### :point_right: 预期结果
 

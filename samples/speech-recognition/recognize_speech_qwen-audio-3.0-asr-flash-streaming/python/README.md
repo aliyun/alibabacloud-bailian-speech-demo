@@ -1,5 +1,5 @@
 [comment]: # (title and brief introduction of the sample)
-## 语音识别本地的单个文件
+## 流式识别本地 WAV 文件
 
 简体中文 | [English](./README_EN.md)
 
@@ -24,9 +24,10 @@
 
 3. #### 安装Python依赖
 
-    阿里云百炼SDK运行环境需要Python 3.8及以上版本。您可以使用以下命令来安装本示例的依赖：
+    使用 Python 3.9 及以上版本和 DashScope 2.0.1 及以上版本。在本目录中，用运行示例的同一个 Python 解释器安装并检查依赖。
     ```commandline
-    pip3 install -r requirements.txt
+    python3 -m pip install -r requirements.txt
+    python3 -c "from dashscope import Client"
     ```
 
 [comment]: # (how to run the sample and expected results)
@@ -38,7 +39,7 @@ python3 run.py
 
 ```
 
-示例运行时，会通过同步接口识别本地wav音频文件，并通过控制台打印结果。完整的识别结果会以json格式保存在```result.json```文件中。完整结果包含句级别和字级别的时间戳信息等。
+示例分块发送本地 WAV 文件。控制台先显示中间文本和最终识别文本，随后打印请求 ID 和首包延迟。脚本不写入结果文件。
 
 > **进阶能力**已拆分为独立示例：
 > - [对话上下文（Context）](../../recognize_speech_qwen-audio-3.0-asr-flash-streaming-with-context)

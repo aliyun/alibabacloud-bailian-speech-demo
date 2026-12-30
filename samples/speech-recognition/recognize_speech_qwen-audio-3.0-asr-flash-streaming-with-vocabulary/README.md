@@ -22,21 +22,7 @@
 创建词表 → 查询状态(OK) → 用 ID 识别 → 删除词表
 ```
 
-示例代码用 `try / finally` 保证词表**一定会被删除**，避免长期占用配额：
-
-```python
-service = VocabularyService()
-vocabulary_id = None
-try:
-    vocabulary_id = service.create_vocabulary(
-        prefix='demo', target_model=MODEL, vocabulary=my_vocabulary)
-    if service.query_vocabulary(vocabulary_id).get('status') != 'OK':
-        return
-    recognition.call(file=audio_path, phrase_id=vocabulary_id)
-finally:
-    if vocabulary_id:
-        service.delete_vocabulary(vocabulary_id)   # 务必删除
-```
+[Python 示例](./python/run.py) 使用 DashScope 的 `Client` 接口。程序通过 `client.audio.vocabularies.create` 创建临时词表，将返回的 ID 作为 `vocabulary_id` 传给 `client.audio.asr.recognize`，并在清理时调用 `client.audio.vocabularies.delete`。会话初始化方式见 [Python 说明](./python/README.md)。
 
 ### :point_right: 词表格式与权重
 
@@ -95,7 +81,7 @@ my_vocabulary = [
 | --- | --- | --- | --- |
 | **qwen-audio-3.1-asr-flash-streaming** | 实时 (Real-time) | WebSocket | 支持热词、对话上下文、多语种/方言、**无时长限制** |
 
-🔗 **API 文档**：[实时语音识别 Python SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-python-sdk) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
+🔗 **API 文档**：[实时语音识别 Python SDK](https://help.aliyun.com/zh/model-studio/improve-asr-accuracy) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
 
 ### :point_right: 预期结果
 
