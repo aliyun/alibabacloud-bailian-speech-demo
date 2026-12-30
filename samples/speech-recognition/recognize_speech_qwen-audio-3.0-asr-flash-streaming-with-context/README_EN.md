@@ -31,7 +31,7 @@ How it is passed differs by language:
 
 | Language | Parameter | Passed to | SDK Requirement |
 | --- | --- | --- | --- |
-| Python | `raw_input` | `recognition.start()` or `recognition.call()` | **>= 1.25.23** |
+| Python | `context` | `recognition.start()` → `recognition.update_context(context)` | **>= 2.0.1** |
 | Java | `input` | `RecognitionParam.builder().input(...)` | **>= 2.22.23** |
 
 ### :point_right: Two Typical Usages
@@ -76,7 +76,7 @@ The following limits are **enforced by the service**. The `build_context()` / `b
 | --- | --- | --- | --- |
 | **qwen-audio-3.1-asr-flash-streaming** | Real-time | WebSocket | Dialog context, hotwords, multilingual/dialects, **no duration limit** |
 
-🔗 **API Docs**: [Realtime ASR Python SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-python-sdk) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
+🔗 **API Docs**: [Realtime ASR Python SDK](https://help.aliyun.com/en/model-studio/qwen-asr-message-websocket-sdk-python) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
 
 ### :point_right: Expected Results
 

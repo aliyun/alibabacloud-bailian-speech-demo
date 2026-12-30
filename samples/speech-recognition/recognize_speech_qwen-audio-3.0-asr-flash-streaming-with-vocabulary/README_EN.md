@@ -22,21 +22,7 @@ A precompiled vocabulary is a **stateful resource** that must be managed explici
 create → query status (OK) → recognize by id → delete
 ```
 
-The example uses `try / finally` to guarantee the vocabulary **is always deleted**, so it never keeps consuming your quota:
-
-```python
-service = VocabularyService()
-vocabulary_id = None
-try:
-    vocabulary_id = service.create_vocabulary(
-        prefix='demo', target_model=MODEL, vocabulary=my_vocabulary)
-    if service.query_vocabulary(vocabulary_id).get('status') != 'OK':
-        return
-    recognition.call(file=audio_path, phrase_id=vocabulary_id)
-finally:
-    if vocabulary_id:
-        service.delete_vocabulary(vocabulary_id)   # always delete
-```
+The [Python sample](./python/run.py) uses the DashScope `Client` API. It creates a temporary vocabulary with `client.audio.vocabularies.create`, passes the returned ID as `vocabulary_id` to `client.audio.asr.recognize`, and calls `client.audio.vocabularies.delete` during cleanup. See the [Python guide](./python/README_EN.md) for the session setup.
 
 ### :point_right: Format and Weight
 
@@ -95,7 +81,7 @@ Other fields and limits:
 | --- | --- | --- | --- |
 | **qwen-audio-3.1-asr-flash-streaming** | Real-time | WebSocket | Hotwords, dialog context, multilingual/dialects, **no duration limit** |
 
-🔗 **API Docs**: [Realtime ASR Python SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-python-sdk) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
+🔗 **API Docs**: [Realtime ASR Python SDK](https://help.aliyun.com/en/model-studio/improve-asr-accuracy) ｜ [Java SDK](https://help.aliyun.com/zh/model-studio/fun-asr-realtime-java-sdk)
 
 ### :point_right: Expected Results
 

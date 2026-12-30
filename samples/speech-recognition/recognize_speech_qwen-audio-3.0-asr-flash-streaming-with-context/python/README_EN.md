@@ -24,12 +24,13 @@ English | [简体中文](./README.md)
 
 1. #### Install Python dependencies
 
-    The Model Studio SDK requires Python 3.8 or later. Install the dependencies of this example with:
+    Use Python 3.9 or later and DashScope 2.0.1 or later. Run the following commands from this directory with the same interpreter you use for the sample.
     ```commandline
-    pip3 install -r requirements.txt
+    python3 -m pip install -r requirements.txt
+    python3 -c "from dashscope import Client"
     ```
 
-    > :warning: **The context (`raw_input`) requires dashscope >= 1.25.23.** On older versions `raw_input` is silently ignored by the SDK, so the context is never sent to the service — recognition still returns normally but the context has no effect. Verify with `pip3 show dashscope`.
+    The sample imports `Client` from `dashscope`. If the import fails, check the environment with `python3 -m pip show dashscope`.
 
 [comment]: # (how to run the sample and expected results)
 ### :point_right: Run the Example
@@ -48,7 +49,7 @@ The example runs 4 scenarios in sequence. Each one first prints the number of co
 | 3. Domain word list | A single `user` message carrying 6 domain terms |
 | 4. Trimming | 7 user messages and an oversized text on purpose, to show automatic trimming |
 
-The context is passed through the `raw_input` parameter:
+In [run.py](./run.py), start the recognition session first. Send a nonempty context before the first audio frame so it applies to the following audio.
 
 ```python
 input_context = {
@@ -57,7 +58,8 @@ input_context = {
         {'role': 'assistant', 'content': [{'type': 'text',       'text': '你好啊，我是通义千问。'}]},
     ]
 }
-recognition.start(raw_input=input_context)   # can also be passed to recognition.call()
+recognition.start()
+recognition.update_context(input_context)
 ```
 
 You can edit `dialog_history` and `domain_terms` in `run.py` to test your own context. `build_context()` automatically trims the message count and text length according to the service constraints.

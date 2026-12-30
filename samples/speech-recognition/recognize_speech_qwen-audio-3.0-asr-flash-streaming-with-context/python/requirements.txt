@@ -1,2 +1,1 @@
-# the conversation context (raw_input) requires dashscope >= 1.25.23
-dashscope>=1.26.7
+dashscope>=2.0.1

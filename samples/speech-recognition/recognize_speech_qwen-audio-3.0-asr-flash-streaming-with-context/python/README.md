@@ -24,12 +24,13 @@
 
 1. #### 安装Python依赖
 
-    阿里云百炼SDK运行环境需要Python 3.8及以上版本。您可以使用以下命令来安装本示例的依赖：
+    使用 Python 3.9 及以上版本和 DashScope 2.0.1 及以上版本。在本目录中，用运行示例的同一个 Python 解释器安装并检查依赖。
     ```commandline
-    pip3 install -r requirements.txt
+    python3 -m pip install -r requirements.txt
+    python3 -c "from dashscope import Client"
     ```
 
-    > :warning: **上下文（`raw_input`）要求 dashscope >= 1.25.23**。低于该版本时 `raw_input` 会被 SDK 静默忽略，上下文不会发送到服务端，识别仍能正常返回但上下文无效。可用 `pip3 show dashscope` 确认版本。
+    示例从 `dashscope` 导入 `Client`。如导入失败，可用 `python3 -m pip show dashscope` 核对当前环境。
 
 [comment]: # (how to run the sample and expected results)
 ### :point_right: 运行示例
@@ -48,7 +49,7 @@ python3 run.py
 | 3. 领域词表 | 用一条 `user` 消息承载 6 个领域术语 |
 | 4. 超限裁剪 | 故意传入 7 条 user 消息与一段超长文本，演示自动裁剪 |
 
-上下文通过 `raw_input` 参数传入：
+[run.py](./run.py) 先启动识别会话。若有上下文，在第一帧音频之前发送，让上下文对后续音频生效。
 
 ```python
 input_context = {
@@ -57,7 +58,8 @@ input_context = {
         {'role': 'assistant', 'content': [{'type': 'text',       'text': '你好啊，我是通义千问。'}]},
     ]
 }
-recognition.start(raw_input=input_context)   # 也可传给 recognition.call()
+recognition.start()
+recognition.update_context(input_context)
 ```
 
 您可以修改 `run.py` 中的 `dialog_history` 与 `domain_terms` 来测试自己的上下文，`build_context()` 会自动按服务端约束裁剪消息条数与文本长度。
