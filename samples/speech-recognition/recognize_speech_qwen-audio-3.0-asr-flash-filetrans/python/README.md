@@ -28,7 +28,17 @@ python3 run_asyn_query.py
 python3 run_syn_waiting.py
 ```
 
-示例运行时，会通过同步接口识别本地wav音频文件，并通过控制台打印结果。完整的识别结果会以json格式保存在```result.json```文件中。完整结果包含句级别和字级别的时间戳信息等。
+两个脚本都会打印识别文本，并按输入文件顺序下载转写结果。第一个文件的结果保存在当前目录的 `0_transcription_result.json` 中。
+
+### 导出 SRT 字幕
+
+在同一目录下运行以下命令，使用已下载结果中的句级起止时间生成 UTF-8 字幕。转换只使用 Python 标准库，可离线运行。
+
+```sh
+python3 export_srt.py 0_transcription_result.json subtitles.srt
+```
+
+如果结果包含多个声道，请加上 `--channel 0` 等参数，按结果中的 `channel_id` 选择一个声道。脚本会跳过空白句子，保留原文换行，并按顺序重新编号。输出文件已存在时，请换用新文件名。
 
 [comment]: # (technical support of the sample)
 ### :point_right: 技术支持
